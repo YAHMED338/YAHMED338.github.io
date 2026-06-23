@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en"><head><script src="/_sdk/telemetry_sdk.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>G5 Desserts</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#070909;
+      --panel:#101515;
+      --mint:#a7f3d0;
+      --mint-bright:#73ffd2;
+      --cream:#f6f1e8;
+      --muted:#a8b3ae;
+      --line:rgba(167,243,208,.18);
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family:'DM Sans', sans-serif;
+      color:var(--cream);
+      overflow-x:hidden;
+    }
+    .display{font-family:'Space Mono', monospace}
+    .app-shell{width:100%;position:relative;overflow:hidden;min-height:100%}
+    .app-shell::before{
+      content:"";
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      background:
+        linear-gradient(rgba(167,243,208,.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(167,243,208,.035) 1px, transparent 1px);
+      background-size:42px 42px;
+      mask-image:linear-gradient(to bottom, rgba(0,0,0,.75), transparent 80%);
+      z-index:0;
+    }
+    .ambient{position:absolute;border-radius:999px;filter:blur(80px);opacity:.2;pointer-events:none}
+    .ambient-one{width:340px;height:340px;background:#2ef2bb;top:90px;right:-80px}
+    .ambient-two{width:240px;height:240px;background:#d9ff8f;left:-70px;top:760px;opacity:.12}
+    .site-header{backdrop-filter:blur(18px);background:rgba(7,9,9,.72);border-bottom:1px solid rgba(167,243,208,.12)}
+    .nav-link{color:#b8c5bf;transition:color .25s ease}
+    .nav-link:hover{color:#f2fff9}
+    .glow-btn{box-shadow:0 0 0 rgba(115,255,210,0);transition:all .3s ease}
+    .glow-btn:hover{transform:translateY(-2px);box-shadow:0 0 28px rgba(115,255,210,.22)}
+    .hero-visual{position:relative}
+    .hero-visual::before{content:"";position:absolute;inset:-14px;border:1px solid rgba(167,243,208,.22);transform:translate(12px,12px);z-index:0}
+    .hero-visual::after{content:"";position:absolute;inset:auto 24px -18px 24px;height:40px;background:rgba(115,255,210,.24);filter:blur(28px);z-index:0}
+    .hero-image-wrap{position:relative;z-index:1;overflow:hidden;border:1px solid rgba(167,243,208,.2);background:#0e1414}
+    .metric-card{backdrop-filter:blur(14px);background:rgba(7,12,12,.72);border:1px solid rgba(167,243,208,.16)}
+    .mobile-panel{max-height:0;overflow:hidden;transition:max-height .35s ease}
+    .mobile-panel.open{max-height:260px}
+    .section-reveal{animation:fadeUp .9s ease both}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+    .delay-1{animation-delay:.12s}
+    .delay-2{animation-delay:.24s}
+    .focusable:focus-visible{outline:2px solid var(--mint-bright);outline-offset:4px}
+    .thin-line{height:1px;background:linear-gradient(to right, transparent, rgba(167,243,208,.3), transparent)}
+    .outline-text{-webkit-text-stroke:1px rgba(167,243,208,.5);color:transparent}
+
+    .ticker-wrap{
+      position:relative;
+      overflow:hidden;
+      width:100%;
+      border-top:1px solid rgba(167,243,208,.12);
+      border-bottom:1px solid rgba(167,243,208,.12);
+      padding:18px 0;
+    }
+    .ticker-wrap::before,.ticker-wrap::after{
+      content:"";
+      position:absolute;
+      top:0;
+      bottom:0;
+      width:110px;
+      z-index:3;
+      pointer-events:none;
+    }
+    .ticker-wrap::before{left:0;background:linear-gradient(to right,#080b0b,transparent)}
+    .ticker-wrap::after{right:0;background:linear-gradient(to left,#080b0b,transparent)}
+    .ticker-track{
+      display:flex;
+      gap:18px;
+      width:max-content;
+      animation:ticker 38s linear infinite;
+    }
+    .ticker-wrap:hover .ticker-track{animation-play-state:paused}
+    @keyframes ticker{
+      from{transform:translateX(0)}
+      to{transform:translateX(-50%)}
+    }
+    .ticker-card{
+      width:280px;
+      height:370px;
+      flex:0 0 auto;
+      overflow:hidden;
+      position:relative;
+      border:1px solid rgba(167,243,208,.16);
+      background:#101515;
+    }
+    .ticker-card img{width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
+    .ticker-card:hover img{transform:scale(1.06)}
+    .ticker-card::after{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:linear-gradient(to top,rgba(0,0,0,.5),transparent 40%);
+    }
+
+    .product-card{
+      border:1px solid rgba(167,243,208,.14);
+      background:linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,.012));
+      transition:transform .35s ease,border-color .35s ease,background .35s ease;
+      text-decoration:none;
+      color:inherit;
+    }
+    .product-card:hover{transform:translateY(-8px);border-color:rgba(167,243,208,.38);background:linear-gradient(180deg, rgba(167,243,208,.07), rgba(255,255,255,.018))}
+    .product-card img{transition:transform .55s ease}
+    .product-card:hover img{transform:scale(1.06)}
+    .view-hidden{display:none}
+  </style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="/_sdk/resizing_sdk.js" type="text/javascript"></script>
+ </head>
+ <body data-template-id="__page-root" style="background: linear-gradient(rgb(7, 9, 9), rgb(10, 15, 15));">
+  <div class="app-shell">
+   <div class="ambient ambient-one"></div>
+   <div class="ambient ambient-two"></div>
+   <header class="site-header fixed top-0 left-0 right-0 z-50">
+    <div class="w-full max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
+     <div class="h-20 flex items-center justify-between">
+      <button id="home-logo-button" class="focusable" aria-label="G5 home">
+       <div data-template-id="brand-logo" class="canva-text display text-3xl tracking-[-0.08em] font-bold" style="color: rgb(246, 241, 232); font-weight: 700; font-style: normal; font-size: 30px;">G5</div></button>
+      <nav class="hidden md:flex items-center gap-8" aria-label="Primary navigation">
+       <button data-template-id="nav-home" class="canva-link nav-link text-sm tracking-[0.18em] uppercase focusable" data-home-scroll="home" style="color: rgb(184, 197, 191); font-weight: 400; font-style: normal; font-size: 12px;">Home</button> <button data-template-id="nav-menu" class="canva-link nav-link text-sm tracking-[0.18em] uppercase focusable" data-home-scroll="menu" style="color: rgb(184, 197, 191); font-weight: 400; font-style: normal; font-size: 12px;">Menu</button> <button data-template-id="nav-story" class="canva-link nav-link text-sm tracking-[0.18em] uppercase focusable" data-home-scroll="story" style="color: rgb(184, 197, 191); font-weight: 400; font-style: normal; font-size: 12px;">Story</button> <button data-template-id="nav-products" class="canva-link nav-link text-sm tracking-[0.18em] uppercase focusable" data-products-view="" style="color: rgb(184, 197, 191); font-weight: 400; font-style: normal; font-size: 12px;">Products</button>
+      </nav>
+      <div class="hidden md:flex items-center">
+       <button data-template-id="header-cta" class="canva-button glow-btn inline-flex items-center gap-2 px-5 py-3 text-sm uppercase tracking-[0.14em] border focusable" data-products-view="" style="background: rgb(167, 243, 208); color: rgb(6, 16, 13); font-weight: 700; font-style: normal; font-size: 12px;">Order Now</button>
+      </div><button id="menu-toggle" class="md:hidden focusable p-2 text-white" aria-label="Open menu" aria-expanded="false"> <i data-lucide="menu" class="w-6 h-6"></i> </button>
+     </div>
+     <div id="mobile-panel" class="mobile-panel md:hidden border-t border-white/10">
+      <nav class="py-4 flex flex-col gap-4" aria-label="Mobile navigation">
+       <button data-template-id="mobile-nav-home" class="canva-link nav-link text-left text-sm tracking-[0.16em] uppercase focusable" data-home-scroll="home" style="color: rgb(184, 197, 191); font-weight: 400; font-style: normal; font-size: 12px;">Home</button> <button data-template-id="mobile-nav-menu" class="canva-link nav-link text-left text-sm tracking-[0.16em] uppercase focusable" data-home-scroll="menu" style="color: rgb(184, 197, 191); font-weight: 400; font-style: normal; font-size: 12px;">Menu</button> <button data-template-id="mobile-nav-story" class="canva-link nav-link text-left text-sm tracking-[0.16em] uppercase focusable" data-home-scroll="story" style="color: rgb(184, 197, 191); font-weight: 400; font-style: normal; font-size: 12px;">Story</button> <button data-template-id="mobile-nav-products" class="canva-link nav-link text-left text-sm tracking-[0.16em] uppercase focusable" data-products-view="" style="color: rgb(184, 197, 191); font-weight: 400; font-style: normal; font-size: 12px;">Products</button>
+      </nav>
+     </div>
+    </div>
+   </header>
+   <main class="relative z-10">
+    <div id="home-view">
+     <section id="home" class="w-full pt-32 md:pt-36 pb-20 md:pb-28">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 grid lg:grid-cols-[1.02fr_.98fr] gap-14 lg:gap-20 items-center">
+       <div class="section-reveal">
+        <div class="flex items-center gap-3 mb-6">
+         <span class="w-8 h-px bg-emerald-200/70"></span>
+         <p data-template-id="hero-eyebrow" class="canva-text display uppercase tracking-[0.24em] text-xs" style="color: rgb(167, 243, 208); font-weight: 700; font-style: normal; font-size: 11px;">Future-made desserts</p>
+        </div>
+        <h1 data-template-id="hero-title" class="canva-text display leading-[1.02] tracking-[-0.08em] max-w-3xl" style="color: rgb(246, 241, 232); font-weight: 700; font-style: normal; font-size: 64px; letter-spacing: -0.08rem; line-height: 1.02;">Dessert, reimagined for the next craving.</h1>
+        <p data-template-id="hero-copy" class="canva-text max-w-xl mt-6 leading-7" style="color: rgb(168, 179, 174); font-weight: 400; font-style: normal; font-size: 18px; line-height: 1.6;">G5 blends indulgence with attitude — milkshakes, cakes and tiramisu crafted to feel electric, fresh and impossible to forget.</p>
+        <div class="flex flex-col sm:flex-row gap-4 mt-9">
+         <button data-template-id="hero-primary-cta" class="canva-button glow-btn inline-flex justify-center items-center gap-2 px-6 py-4 uppercase tracking-[0.14em] text-sm border focusable" data-home-scroll="menu" style="background: rgb(167, 243, 208); color: rgb(6, 16, 13); font-weight: 700; font-style: normal; font-size: 12px;">Explore Menu</button> <button data-template-id="hero-secondary-cta" class="canva-button inline-flex justify-center items-center gap-2 px-6 py-4 uppercase tracking-[0.14em] text-sm border border-white/15 text-white/90 hover:border-emerald-200/40 transition focusable" data-products-view="" style="background: transparent; color: rgb(246, 241, 232); font-weight: 700; font-style: normal; font-size: 12px;">See Products</button>
+        </div>
+        <div class="grid grid-cols-3 gap-5 mt-12 max-w-lg">
+         <div>
+          <div data-template-id="hero-stat-1-number" class="canva-text display text-xl" style="color: rgb(246, 241, 232); font-weight: 700; font-style: normal; font-size: 22px;">03</div>
+          <div data-template-id="hero-stat-1-label" class="canva-text mt-1 uppercase tracking-[0.16em] text-[10px]" style="color: rgb(127, 142, 136); font-weight: 400; font-style: normal; font-size: 10px;">Signature lines</div>
+         </div>
+         <div>
+          <div data-template-id="hero-stat-2-number" class="canva-text display text-xl" style="color: rgb(246, 241, 232); font-weight: 700; font-style: normal; font-size: 22px;">01</div>
+          <div data-template-id="hero-stat-2-label" class="canva-text mt-1 uppercase tracking-[0.16em] text-[10px]" style="color: rgb(127, 142, 136); font-weight: 400; font-style: normal; font-size: 10px;">Bold vision</div>
+         </div>
+         <div>
+          <div data-template-id="hero-stat-3-number" class="canva-text display text-xl" style="color: rgb(246, 241, 232); font-weight: 700; font-style: normal; font-size: 22px;">∞</div>
+          <div data-template-id="hero-stat-3-label" class="canva-text mt-1 uppercase tracking-[0.16em] text-[10px]" style="color: rgb(127, 142, 136); font-weight: 400; font-style: normal; font-size: 10px;">Cravings</div>
+         </div>
+        </div>
+       </div>
+       <div class="hero-visual section-reveal delay-2">
+        <div class="hero-image-wrap aspect-[4/5] md:aspect-[5/6] lg:aspect-[4/5]">
+         <img data-template-id="hero-image" loading="lazy" class="canva-image w-full h-full object-cover" src="https://images.pexels.com/photos/26558696/pexels-photo-26558696.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1280" alt="A delicious chocolate milkshake with whipped cream under vibrant blue neon lights, creating a moody ambiance.">
+        </div>
+        <div class="metric-card absolute -left-4 sm:-left-8 bottom-10 px-4 py-3 z-10">
+         <div data-template-id="hero-floating-top" class="canva-text display text-xs uppercase tracking-[0.18em]" style="color: rgb(167, 243, 208); font-weight: 700; font-style: normal; font-size: 10px;">NEW DROP</div>
+         <div data-template-id="hero-floating-bottom" class="canva-text mt-1 text-sm" style="color: rgb(246, 241, 232); font-weight: 400; font-style: normal; font-size: 14px;">Midnight Shake 02</div>
+        </div>
+        <div class="absolute top-5 right-5 z-10 w-16 h-16 border border-emerald-100/30 rounded-full flex items-center justify-center bg-black/20 backdrop-blur-md">
+         <i data-lucide="sparkles" class="w-6 h-6 text-emerald-100"></i>
+        </div>
+       </div>
+      </div>
+     </section>
+     <section id="menu" class="w-full py-20 md:py-28">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 mb-12">
+       <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
+        <div>
+         <div class="flex items-center gap-3 mb-4">
+          <span class="w-8 h-px bg-emerald-200/70"></span>
+          <p data-template-id="menu-eyebrow" class="canva-text display uppercase tracking-[0.22em] text-xs" style="color: rgb(167, 243, 208); font-weight: 700; font-style: normal; font-size: 11px;">The moving collection</p>
+         </div>
+         <h2 data-template-id="menu-title" class="canva-text display tracking-[-0.07em] max-w-3xl" style="color: rgb(246, 241, 232); font-weight: 700; font-style: normal; font-size: 46px; letter-spacing: -0.06rem; line-height: 1.1;">Made to move. Hard to forget.</h2>
+        </div>
+        <div class="max-w-md">
+         <p data-template-id="menu-copy" class="canva-text leading-7" style="color: rgb(168, 179, 174); font-weight: 400; font-style: normal; font-size: 16px; line-height: 1.6;">A loop of G5 signatures — cold, rich, layered and impossible to scroll past.</p><button data-template-id="menu-products-button" class="canva-button mt-6 inline-flex items-center gap-2 uppercase tracking-[0.14em] text-sm border border-emerald-100/25 px-5 py-3 hover:border-emerald-100/60 transition focusable" data-products-view="" style="background: transparent; color: rgb(167, 243, 208); font-weight: 700; font-style: normal; font-size: 12px;">View All Products</button>
+        </div>
+       </div>
+      </div>
+      <div class="ticker-wrap">
+       <div class="ticker-track">
+        <div class="ticker-card"><img data-template-id="carousel-image-1" loading="lazy" class="canva-image" src="https://images.pexels.com/photos/25469620/pexels-photo-25469620.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=800" alt="Tasty strawberry milkshake topped with whipped cream and syrup, perfect for a sweet treat.">
+        </div>
+        <div class="ticker-card"><img data-template-id="carousel-image-2" loading="lazy" class="canva-image" src="https://images.pexels.com/photos/29335255/pexels-photo-29335255.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=800" alt="A refined chocolate cake slice in warm, moody lighting, highlighting fine dining desserts.">
+        </div>
+        <div class="ticker-card"><img data-template-id="carousel-image-3" loading="lazy" class="canva-image" src="https://images.pexels.com/photos/35135510/pexels-photo-35135510.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=800" alt="Tiramisu served in elegant glass cups, topped with cocoa powder on wood surface.">
+        </div>
+        <div class="ticker-card"><img data-template-id="carousel-image-4" loading="lazy" class="canva-image" src="https://images.pexels.com/photos/26558696/pexels-photo-26558696.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=800" alt="A delicious chocolate milkshake with whipped cream under vibrant blue neon lights, creating a moody ambiance.">
+        </div>
+        <div class="ticker-card"><img data-template-id="carousel-image-5" loading="lazy" class="canva-image" src="https://images.pexels.com/photos/14940374/pexels-photo-14940374.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=800" alt="Luxurious drip cake adorned with berries, lit by glowing candles in a dark setting.">
+        </div>
+        <div class="ticker-card"><img data-template-id="carousel-image-6" loading="lazy" class="canva-image" src="https://images.pexels.com/photos/29460805/pexels-photo-29460805.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=800" alt="Indulge in a creamy and rich tiramisu dessert topped with cocoa powder.">
+        </div>
+        <div class="ticker-card"><img data-template-id="carousel-image-1b" loading="lazy" class="canva-image" src="https://images.pexels.com/photos/25469620/pexels-photo-25469620.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=800" alt="Tasty strawberry milkshake topped with whipped cream and syrup, perfect for a sweet treat.">
+        </div>
+        <div class="ticker-card"><img data-template-id="carousel-image-2b" loading="lazy" class="canva-image" src="https://images.pexels.com/photos/29335255/pexels-photo-29335255.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=800" alt="A refined chocolate cake slice in warm, moody lighting, highlighting fine dining desserts.">
+        </div>
+        <div class="ticker-card"><img data-template-id="carousel-image-3b" loading="lazy" class="canva-image" src="https://images.pexels.com/photos/35135510/pexels-photo-35135510.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=800" alt="Tiramisu served in elegant glass cups, topped with cocoa powder on wood surface.">
+        </div>
+        <div class="ticker-card"><img data-template-id="carousel-image-4b" loading="lazy" class="canva-image" src="https://images.pexels.com/photos/26558696/pexels-photo-26558696.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=800" alt="A delicious chocolate milkshake with whipped cream under vibrant blue neon lights, creating a moody ambiance.">
+        </div>
+        <div class="ticker-card"><img data-template-id="carousel-image-5b" loading="lazy" class="canva-image" src="https://images.pexels.com/photos/14940374/pexels-photo-14940374.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=800" alt="Luxurious drip cake adorned with berries, lit by glowing candles in a dark setting.">
+        </div>
+        <div class="ticker-card"><img data-template-id="carousel-image-6b" loading="lazy" class="canva-image" src="https://images.pexels.com/photos/29460805/pexels-photo-29460805.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=800" alt="Indulge in a creamy and rich tiramisu dessert topped with cocoa powder.">
+        </div>
+       </div>
+      </div>
+     </section>
+     <section id="story" class="w-full py-20 md:py-28">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
+       <div class="grid lg:grid-cols-[.9fr_1.1fr] gap-12 lg:gap-20 items-center">
+        <div class="relative">
+         <div class="absolute -left-4 -top-4 w-24 h-24 border-l border-t border-emerald-100/30"></div>
+         <div class="overflow-hidden aspect-[4/5] border border-emerald-100/15">
+          <img data-template-id="founder-image" loading="lazy" class="canva-image w-full h-full object-cover" src="https://images.pexels.com/photos/31566104/pexels-photo-31566104.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=800" alt="Portrait of a professional chef in a stylish modern restaurant setting, poised and confident.">
+         </div>
+        </div>
+        <div>
+         <div class="flex items-center gap-3 mb-5">
+          <span class="w-8 h-px bg-emerald-200/70"></span>
+          <p data-template-id="story-eyebrow" class="canva-text display uppercase tracking-[0.22em] text-xs" style="color: rgb(167, 243, 208); font-weight: 700; font-style: normal; font-size: 11px;">Behind G5</p>
+         </div>
+         <h2 data-template-id="story-title" class="canva-text display tracking-[-0.07em] leading-[1.05]" style="color: rgb(246, 241, 232); font-weight: 700; font-style: normal; font-size: 48px; letter-spacing: -0.06rem; line-height: 1.08;">Built from obsession. Led by Fathallah.</h2>
+         <p data-template-id="story-copy" class="canva-text mt-7 leading-8 max-w-2xl" style="color: rgb(168, 179, 174); font-weight: 400; font-style: normal; font-size: 17px; line-height: 1.7;">G5 was founded by Fathallah with one idea: dessert should feel as exciting as the city at night. Every recipe is designed to surprise, comfort and leave a signature behind.</p>
+         <div class="thin-line my-9"></div>
+         <div class="grid sm:grid-cols-2 gap-7">
+          <div>
+           <div data-template-id="story-detail-1-title" class="canva-text display uppercase tracking-[0.18em] text-xs" style="color: rgb(167, 243, 208); font-weight: 700; font-style: normal; font-size: 11px;">Vision</div>
+           <p data-template-id="story-detail-1-copy" class="canva-text mt-3 leading-6" style="color: rgb(168, 179, 174); font-weight: 400; font-style: normal; font-size: 14px; line-height: 1.55;">To turn familiar desserts into a more expressive, modern ritual.</p>
+          </div>
+          <div>
+           <div data-template-id="story-detail-2-title" class="canva-text display uppercase tracking-[0.18em] text-xs" style="color: rgb(167, 243, 208); font-weight: 700; font-style: normal; font-size: 11px;">Approach</div>
+           <p data-template-id="story-detail-2-copy" class="canva-text mt-3 leading-6" style="color: rgb(168, 179, 174); font-weight: 400; font-style: normal; font-size: 14px; line-height: 1.55;">Premium ingredients, fearless combinations and a visual identity you remember.</p>
+          </div>
+         </div>
+        </div>
+       </div>
+      </div>
+     </section>
+     <section class="w-full py-16 md:py-20">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
+       <div data-template-id="experience-panel" class="canva-panel border border-emerald-100/15 px-6 py-8 md:px-10 md:py-10" style="background: rgb(13, 19, 19);">
+        <div class="grid md:grid-cols-3 gap-8 md:gap-10">
+         <div class="flex gap-4">
+          <i data-lucide="flame" class="w-5 h-5 text-emerald-100 mt-1"></i>
+          <div>
+           <h3 data-template-id="experience-title-1" class="canva-text display uppercase tracking-[0.14em]" style="color: rgb(246, 241, 232); font-weight: 700; font-style: normal; font-size: 14px;">Crafted Fresh</h3>
+           <p data-template-id="experience-copy-1" class="canva-text mt-3 leading-6" style="color: rgb(168, 179, 174); font-weight: 400; font-style: normal; font-size: 14px; line-height: 1.55;">Small-batch preparation keeps every bite precise, fresh and full of character.</p>
+          </div>
+         </div>
+         <div class="flex gap-4">
+          <i data-lucide="zap" class="w-5 h-5 text-emerald-100 mt-1"></i>
+          <div>
+           <h3 data-template-id="experience-title-2" class="canva-text display uppercase tracking-[0.14em]" style="color: rgb(246, 241, 232); font-weight: 700; font-style: normal; font-size: 14px;">Bold Flavours</h3>
+           <p data-template-id="experience-copy-2" class="canva-text mt-3 leading-6" style="color: rgb(168, 179, 174); font-weight: 400; font-style: normal; font-size: 14px; line-height: 1.55;">Classic dessert codes remixed with richer notes and unexpected contrast.</p>
+          </div>
+         </div>
+         <div class="flex gap-4">
+          <i data-lucide="star" class="w-5 h-5 text-emerald-100 mt-1"></i>
+          <div>
+           <h3 data-template-id="experience-title-3" class="canva-text display uppercase tracking-[0.14em]" style="color: rgb(246, 241, 232); font-weight: 700; font-style: normal; font-size: 14px;">Made to Remember</h3>
+           <p data-template-id="experience-copy-3" class="canva-text mt-3 leading-6" style="color: rgb(168, 179, 174); font-weight: 400; font-style: normal; font-size: 14px; line-height: 1.55;">From the first look to the last spoonful, every G5 moment is designed to stay with you.</p>
+          </div>
+         </div>
+        </div>
+       </div>
+      </div>
+     </section>
+     <section class="w-full py-20 md:py-28">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
+       <div class="relative overflow-hidden border border-emerald-100/15 px-6 py-14 md:px-12 md:py-20">
+        <div class="absolute -right-10 -bottom-14 display text-[7rem] md:text-[13rem] font-bold outline-text opacity-40 pointer-events-none">
+         G5
+        </div>
+        <div class="relative z-10 max-w-3xl">
+         <p data-template-id="cta-eyebrow" class="canva-text display uppercase tracking-[0.22em] text-xs mb-4" style="color: rgb(167, 243, 208); font-weight: 700; font-style: normal; font-size: 11px;">Your next favourite dessert</p>
+         <h2 data-template-id="cta-title" class="canva-text display tracking-[-0.07em] leading-[1.05]" style="color: rgb(246, 241, 232); font-weight: 700; font-style: normal; font-size: 52px; letter-spacing: -0.06rem; line-height: 1.08;">Taste the future of indulgence.</h2>
+         <p data-template-id="cta-copy" class="canva-text mt-6 leading-7 max-w-xl" style="color: rgb(168, 179, 174); font-weight: 400; font-style: normal; font-size: 16px; line-height: 1.6;">Discover the G5 collection and find the flavour that keeps calling you back.</p><button data-template-id="cta-button" class="canva-button glow-btn inline-flex items-center gap-2 mt-8 px-6 py-4 uppercase tracking-[0.14em] text-sm border focusable" data-products-view="" style="background: rgb(167, 243, 208); color: rgb(6, 16, 13); font-weight: 700; font-style: normal; font-size: 12px;">View Collection</button>
+        </div>
+       </div>
+      </div>
+     </section>
+    </div>
+    <div id="products-view" class="view-hidden pt-32 md:pt-36 pb-20 md:pb-28">
+     <section class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
+      <button id="back-home" class="focusable inline-flex items-center gap-2 text-sm uppercase tracking-[0.16em] text-emerald-100 mb-10"> <i data-lucide="arrow-left" class="w-4 h-4"></i> <span data-template-id="products-back-label" class="canva-text" style="color: rgb(167, 243, 208); font-weight: 700; font-style: normal; font-size: 12px;">Back Home</span> </button>
+      <div class="grid lg:grid-cols-[1fr_.7fr] gap-8 lg:gap-14 items-end mb-12">
+       <div>
+        <div class="flex items-center gap-3 mb-4">
+         <span class="w-8 h-px bg-emerald-200/70"></span>
+         <p data-template-id="products-eyebrow" class="canva-text display uppercase tracking-[0.22em] text-xs" style="color: rgb(167, 243, 208); font-weight: 700; font-style: normal; font-size: 11px;">Order through Instagram</p>
+        </div>
+        <h1 data-template-id="products-title" class="canva-text display tracking-[-0.07em] leading-[1.02] max-w-4xl" style="color: rgb(246, 241, 232); font-weight: 700; font-style: normal; font-size: 58px; letter-spacing: -0.07rem; line-height: 1.02;">Pick your craving.</h1>
+       </div>
+       <p data-template-id="products-copy" class="canva-text leading-7 max-w-md" style="color: rgb(168, 179, 174); font-weight: 400; font-style: normal; font-size: 17px; line-height: 1.6;">Explore the current G5 lineup. Tap any product and order directly through our Instagram.</p>
+      </div>
+      <div id="products-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-6"></div>
+     </section>
+    </div>
+   </main>
+   <footer class="relative z-10 w-full border-t border-white/10 py-8">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 flex flex-col md:flex-row gap-6 md:items-center md:justify-between">
+     <div>
+      <div data-template-id="footer-logo" class="canva-text display text-2xl tracking-[-0.08em] font-bold" style="color: rgb(246, 241, 232); font-weight: 700; font-style: normal; font-size: 26px;">G5</div>
+      <p data-template-id="footer-copy" class="canva-text mt-2 text-sm" style="color: rgb(127, 142, 136); font-weight: 400; font-style: normal; font-size: 13px;">Dessert with a different frequency.</p>
+     </div>
+     <div class="flex flex-wrap gap-5 text-sm uppercase tracking-[0.16em]">
+      <button data-template-id="footer-link-1" class="canva-link nav-link focusable" data-home-scroll="menu" style="color: rgb(184, 197, 191); font-weight: 400; font-style: normal; font-size: 11px;">Menu</button> <button data-template-id="footer-link-2" class="canva-link nav-link focusable" data-home-scroll="story" style="color: rgb(184, 197, 191); font-weight: 400; font-style: normal; font-size: 11px;">Story</button> <button data-template-id="footer-link-3" class="canva-link nav-link focusable" data-products-view="" style="color: rgb(184, 197, 191); font-weight: 400; font-style: normal; font-size: 11px;">Products</button>
+     </div>
+    </div>
+   </footer>
+  </div>
+  <script src="/_sdk/editing_sdk.js"></script>
+  <script>
+    lucide.createIcons();
+
+    const toggle = document.getElementById('menu-toggle');
+    const panel = document.getElementById('mobile-panel');
+    const homeView = document.getElementById('home-view');
+    const productsView = document.getElementById('products-view');
+
+    function closeMobileMenu(){
+      panel.classList.remove('open');
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.innerHTML = '<i data-lucide="menu" class="w-6 h-6"></i>';
+      lucide.createIcons();
+    }
+
+    toggle.addEventListener('click', () => {
+      const isOpen = panel.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', String(isOpen));
+      toggle.innerHTML = isOpen ? '<i data-lucide="x" class="w-6 h-6"></i>' : '<i data-lucide="menu" class="w-6 h-6"></i>';
+      lucide.createIcons();
+    });
+
+    function showHome(targetId){
+      productsView.classList.add('view-hidden');
+      homeView.classList.remove('view-hidden');
+      closeMobileMenu();
+      requestAnimationFrame(() => {
+        const target = document.getElementById(targetId || 'home');
+        if(target) target.scrollIntoView({behavior:'smooth', block:'start'});
+      });
+    }
+
+    function showProducts(){
+      homeView.classList.add('view-hidden');
+      productsView.classList.remove('view-hidden');
+      closeMobileMenu();
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+
+    document.querySelectorAll('[data-home-scroll]').forEach(button => {
+      button.addEventListener('click', () => showHome(button.getAttribute('data-home-scroll')));
+    });
+
+    document.querySelectorAll('[data-products-view]').forEach(button => {
+      button.addEventListener('click', showProducts);
+    });
+
+    document.getElementById('home-logo-button').addEventListener('click', () => showHome('home'));
+    document.getElementById('back-home').addEventListener('click', () => showHome('home'));
+
+    // Load products from JSON
+    async function loadProducts() {
+      try {
+        const response = await fetch('products/products.json');
+        if (!response.ok) throw new Error('Failed to load products');
+        const products = await response.json();
+        renderProducts(products);
+      } catch (error) {
+        console.error('Error loading products:', error);
+        document.getElementById('products-grid').innerHTML = '<p class="text-red-400">Unable to load products</p>';
+      }
+    }
+
+    function renderProducts(products) {
+      const grid = document.getElementById('products-grid');
+      grid.innerHTML = '';
+
+      products.forEach((product, index) => {
+        const card = document.createElement('a');
+        card.href = 'https://www.instagram.com/cristiano/';
+        card.target = '_blank';
+        card.rel = 'noopener noreferrer';
+        card.className = 'canva-card product-card overflow-hidden focusable';
+        
+        const photoPath = `products/Photos/${product.photo}`;
+        
+        card.innerHTML = `
+          <div class="aspect-[4/4.7] overflow-hidden">
+            <img src="${photoPath}" loading="lazy" class="canva-image w-full h-full object-cover" alt="${product.title}">
+          </div>
+          <div class="p-5">
+            <div class="canva-text display uppercase tracking-[0.2em] text-[10px]" style="color: #a7f3d0ff; font-family: Space Mono; font-weight: 700; font-size: 10px;">${String(index + 1).padStart(2, '0')} / ${product.category}</div>
+            <h3 class="canva-text display mt-3 tracking-[-0.04em]" style="color: #f6f1e8ff; font-family: Space Mono; font-weight: 700; font-size: 22px;">${product.title}</h3>
+            <p class="canva-text mt-3 leading-6" style="color: #a8b3aeff; font-size: 14px; line-height: 1.55;">${product.description}</p>
+            <div class="mt-5 flex items-center justify-between">
+              <span class="canva-text display text-sm" style="color: #a7f3d0ff; font-family: Space Mono; font-weight: 700; font-size: 12px;">${product.price}</span>
+              <i data-lucide="instagram" class="w-4 h-4 text-emerald-100"></i>
+            </div>
+          </div>
+        `;
+        
+        grid.appendChild(card);
+      });
+
+      lucide.createIcons();
+    }
+
+    // Load products on page load
+    loadProducts();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a0d2b501f6dffddb',t:'MTc4MTcwNjE1My4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script>
+</body></html>

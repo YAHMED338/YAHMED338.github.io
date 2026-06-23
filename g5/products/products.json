@@ -1,0 +1,66 @@
+[
+{
+"title": "Midnight Shake",
+"description": "Rich chocolate with cold brew and a hint of espresso depth.",
+"photo": "shakes/midnight-shake.jpg",
+"category": "Shake",
+"price": "45 MAD",
+"id":"1"
+},
+{
+"title": "Strawberry Dream",
+"description": "Fresh strawberry base with whipped cream and syrup drizzle.",
+"photo": "shakes/strawberry-dream.jpg",
+"category": "Shake",
+"price": "42 MAD",
+"id":"2"
+},
+{
+"title": "Velvet Layers",
+"description": "Multi-layered chocolate cake with ganache and candied fruit.",
+"photo": "cake/velvet-layers.jpg",
+"category": "Cake",
+"price": "68 MAD",
+"id":"3"
+},
+{
+"title": "Berry Bliss",
+"description": "Light sponge cake with fresh berries and whipped cream topping.",
+"photo": "cake/berry-bliss.jpg",
+"category": "Cake",
+"price": "65 MAD",
+"id":"4"
+},
+{
+"title": "Classic Tiramisu",
+"description": "Traditional Italian layers with cocoa powder and espresso mascarpone.",
+"photo": "tiramisu/classic-tiramisu.jpg",
+"category": "Tiramisu",
+"price": "55 MAD",
+"id":"5"
+},
+{
+"title": "Matcha Tiramisu",
+"description": "Modern twist with matcha powder and green tea-infused layers.",
+"photo": "tiramisu/matcha-tiramisu.jpg",
+"category": "Tiramisu",
+"price": "58 MAD",
+"id":"6"
+},
+{
+"title": "Caramel Shake",
+"description": "Smooth vanilla base with salted caramel sauce and cream.",
+"photo": "shakes/caramel-shake.jpg",
+"category": "Shake",
+"price": "44 MAD",
+"id":"7"
+},
+{
+"title": "Pistachio Delight",
+"description": "Delicate pistachio cake with white chocolate and crushed nuts.",
+"photo": "cake/pistachio-delight.jpg",
+"category": "Cake",
+"price": "70 MAD",
+"id":"8"
+}
+]
